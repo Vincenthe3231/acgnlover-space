@@ -21,8 +21,7 @@ export const createClient = async () => {
             cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options))
           } catch {
             // The `setAll` method was called from a Server Component.
-            // This can be ignored if you have middleware refreshing
-            // user sessions.
+            // This can be ignored if you have root `proxy.ts` refreshing sessions.
           }
         },
       },

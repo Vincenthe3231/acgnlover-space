@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { AUTH_CALLBACK_URL } from './constant'
+import { getAuthCallbackUrl } from '@/lib/env/site-url'
 
 export async function login(formData: FormData) {
   const supabase = await createClient()
@@ -16,7 +16,7 @@ export async function login(formData: FormData) {
     email: data.email,
     options: {
       // You should change localhost to your actual domain in production or use request headers
-      emailRedirectTo: AUTH_CALLBACK_URL,
+      emailRedirectTo: getAuthCallbackUrl(),
     },
   })
 
@@ -33,7 +33,7 @@ export async function signInWithGoogle() {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: AUTH_CALLBACK_URL,
+      redirectTo: getAuthCallbackUrl(),
     },
   })
 

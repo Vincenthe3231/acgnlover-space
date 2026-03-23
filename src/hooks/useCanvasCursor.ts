@@ -162,15 +162,17 @@ export function useCanvasCursor(canvasId = "canvas-cursor") {
       linesRef.current = next;
     }
 
-    function onPointerMove(ev: MouseEvent | TouchEvent) {
-      if ("touches" in ev && ev.touches.length) {
+    function onMouseMove(ev: MouseEvent) {
+      pos.x = ev.clientX;
+      pos.y = ev.clientY;
+    }
+
+    function onTouchMove(ev: TouchEvent) {
+      if (ev.touches.length) {
         pos.x = ev.touches[0].pageX;
         pos.y = ev.touches[0].pageY;
-        ev.preventDefault();
-      } else if ("clientX" in ev) {
-        pos.x = ev.clientX;
-        pos.y = ev.clientY;
       }
+      // Do not call preventDefault — it blocks vertical scroll on mobile.
     }
 
     function onTouchStart(ev: TouchEvent) {
@@ -217,9 +219,9 @@ export function useCanvasCursor(canvasId = "canvas-cursor") {
     initLines();
     renderLoop();
 
-    document.addEventListener("mousemove", onPointerMove);
-    document.addEventListener("touchmove", onPointerMove, { passive: false });
-    document.addEventListener("touchstart", onTouchStart);
+    document.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("touchmove", onTouchMove, { passive: true });
+    document.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("resize", onResize);
     window.addEventListener("orientationchange", onResize);
 
@@ -229,8 +231,8 @@ export function useCanvasCursor(canvasId = "canvas-cursor") {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
       }
-      document.removeEventListener("mousemove", onPointerMove);
-      document.removeEventListener("touchmove", onPointerMove);
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("touchmove", onTouchMove);
       document.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("orientationchange", onResize);

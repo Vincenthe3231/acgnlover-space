@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getAuthUserId } from "@/lib/supabase/auth-helpers";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { getClientIpFromHeaders } from "@/lib/get-client-ip";
 
@@ -22,10 +22,7 @@ export async function POST(request: NextRequest) {
     // empty body is fine
   }
 
-  const supabaseUser = await createClient();
-  const {
-    data: { user },
-  } = await supabaseUser.auth.getUser();
+  const userId = await getAuthUserId();
 
   const admin = createServiceRoleClient();
   if (!admin) {
@@ -44,7 +41,7 @@ export async function POST(request: NextRequest) {
     ip,
     path,
     user_agent: userAgent,
-    user_id: user?.id ?? null,
+    user_id: userId,
   });
 
   if (error) {

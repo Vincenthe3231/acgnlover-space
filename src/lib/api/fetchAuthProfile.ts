@@ -2,7 +2,8 @@ import { createClient } from "@/lib/supabase/client";
 import { authUserSchema, profileFromAuthUser, type UserProfile } from "@/schemas/userProfile";
 
 /**
- * Fetches the current Supabase session user and maps to a validated UserProfile.
+ * Fetches the current user from the Supabase Auth server (`getUser()`), not from
+ * cookies alone (`getSession()`), so the session is validated server-side.
  */
 export async function fetchAuthProfile(): Promise<UserProfile | null> {
   const supabase = createClient();

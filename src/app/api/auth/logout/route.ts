@@ -1,9 +1,9 @@
-import { createServerSupabase } from "../../../../lib/supabase/proxy";
+import { createRouteHandlerSupabase } from "@/lib/supabase/route-handler";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
-    const { supabase, res } = createServerSupabase(request);
+    const { supabase, res } = createRouteHandlerSupabase(request);
     const { error } = await supabase.auth.signOut();
 
     if (error) {
