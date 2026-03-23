@@ -1,0 +1,1 @@
+-- Canonical DDL lives in supabase/migrations/*_visitor_ips.sql — apply with `pnpm db:push` (or `pnpm db:push-sync`).
