@@ -10,9 +10,6 @@ import { LiquidGlassCard } from "@/components/ui/liquid-glass";
 import { cn } from "@/lib/utils";
 import { useThemeStore, themeConfig, type ThemeMode } from "@/store/themeStore";
 
-const DOCK_BG =
-  'url("https://images.unsplash.com/photo-1752440093057-1c188e7137e9?q=80&w=764&auto=format&fit=crop&ixlib=rb-4.1.0") center / cover no-repeat';
-
 const searchItems = [
   { label: "Home", path: "/", emoji: "🏠" },
   { label: "Events", path: "/events", emoji: "🎪" },
@@ -48,6 +45,8 @@ export default function BottomNav() {
     setSearchOpen(false);
     setQuery("");
   };
+
+  const accent = themeConfig[theme].color;
 
   return (
     <>
@@ -98,41 +97,50 @@ export default function BottomNav() {
         )}
       </AnimatePresence>
 
-      <div className="fixed bottom-0 left-0 right-0 z-50 p-3 md:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-50 flex justify-center p-3 md:hidden">
         <div
-          className="relative mx-auto max-w-lg overflow-hidden rounded-[28px] p-2 shadow-[0_12px_40px_rgba(0,0,0,0.35)]"
-          style={{ background: DOCK_BG }}
+          className="relative w-full max-w-[min(100%,21.33rem)] overflow-hidden rounded-full bg-background/25 p-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.18)] backdrop-blur-[2px] transition-[box-shadow,border-color] duration-300 dark:bg-background/20"
+          style={{
+            border: `1px solid color-mix(in srgb, ${accent} 55%, transparent)`,
+            boxShadow: `
+              0 0 0 1px color-mix(in srgb, ${accent} 35%, transparent),
+              0 0 14px color-mix(in srgb, ${accent} 45%, transparent),
+              0 0 28px color-mix(in srgb, ${accent} 28%, transparent),
+              0 0 44px color-mix(in srgb, ${accent} 14%, transparent),
+              inset 0 0 14px color-mix(in srgb, ${accent} 12%, transparent)
+            `,
+          }}
         >
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/80 via-background/20 to-transparent" />
 
           <LiquidGlassCard
             draggable={false}
-            glowIntensity="sm"
-            shadowIntensity="sm"
-            borderRadius="20px"
-            blurIntensity="md"
-            className="relative w-full p-2"
+            glowIntensity="none"
+            shadowIntensity="none"
+            borderRadius="9999px"
+            blurIntensity="sm"
+            className="relative w-full px-2 py-1.5"
           >
-            <div className="relative z-30 flex h-12 w-full items-center gap-2">
+            <div className="relative z-30 flex h-11 w-full items-center gap-2">
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
                 className={cn(
-                  "bg-muted/50 text-muted-foreground hover:bg-muted/70 flex h-10 flex-1 items-center gap-2.5 rounded-xl px-3 text-sm transition-colors",
-                  "border border-border/20",
+                  "bg-muted/45 text-muted-foreground hover:bg-muted/65 flex h-9 flex-1 items-center gap-2.5 rounded-full px-3 text-sm transition-colors",
+                  "border border-border/15",
                 )}
               >
                 <Search className="h-4 w-4 shrink-0" />
                 <span>Find...</span>
               </button>
 
-              <div className="bg-border/50 h-6 w-px shrink-0" />
+              <div className="bg-border/40 h-6 w-px shrink-0" />
 
               <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                 <SheetTrigger asChild>
                   <button
                     type="button"
-                    className="hover:bg-muted/50 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/20 transition-colors"
+                    className="hover:bg-muted/50 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border/15 transition-colors"
                   >
                     <Menu className="h-5 w-5 text-foreground" />
                   </button>

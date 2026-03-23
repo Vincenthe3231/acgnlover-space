@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { persistQueryClient } from '@tanstack/react-query-persist-client';
 import { createSyncStoragePersister } from '@tanstack/query-sync-storage-persister';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { defaultShouldDehydrateQuery } from '@tanstack/react-query';
 import { createClient } from '@/lib/supabase/client';
 import { fetchAuthProfile } from '@/lib/api/fetchAuthProfile';
@@ -13,6 +13,28 @@ import { emit, EventTopic } from '@/lib/eventBus';
 import { registerEventBusListeners } from '@/lib/registerEventBusListeners';
 import TelemetryInit from '@/components/TelemetryInit';
 import CanvasCursor from '@/components/CanvasCursor';
+
+const MD_QUERY = '(min-width: 768px)';
+
+function subscribeMd(cb: () => void) {
+  const mq = window.matchMedia(MD_QUERY);
+  mq.addEventListener('change', cb);
+  return () => mq.removeEventListener('change', cb);
+}
+
+function getMdSnapshot() {
+  return window.matchMedia(MD_QUERY).matches;
+}
+
+function getMdServerSnapshot() {
+  return false;
+}
+
+function DesktopQueryDevtools() {
+  const isMdUp = useSyncExternalStore(subscribeMd, getMdSnapshot, getMdServerSnapshot);
+  if (!isMdUp) return null;
+  return <ReactQueryDevtools initialIsOpen={false} />;
+}
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -77,7 +99,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       <TelemetryInit />
       {children}
       <CanvasCursor />
-      <ReactQueryDevtools initialIsOpen={false} />
+      <DesktopQueryDevtools />
     </QueryClientProvider>
   );
 }
